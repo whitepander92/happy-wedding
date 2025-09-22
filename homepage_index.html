@@ -231,7 +231,7 @@
 
       <section id="comments" class="comments">
         <h2>댓글 남기기</h2>
-        <form class="comment-form" onsubmit="addComment(event)">
+        <form class="comment-form" id="comment-form">
           <input type="text" id="nickname" placeholder="닉네임" required />
           <textarea
             id="message"
@@ -276,42 +276,51 @@
       const app = initializeApp(firebaseConfig);
       const db = getFirestore(app);
 
-      async function addComment(event) {
-        event.preventDefault();
-        const nickname = document.getElementById("nickname").value;
-        const message = document.getElementById("message").value;
+      document
+        .getElementById("comment-form")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const nickname = document.getElementById("nickname").value.trim();
+          const message = document.getElementById("message").value.trim();
 
-        if (nickname && message) {
-          await addDoc(collection(db, "comments"), {
-            nickname: nickname,
-            message: message,
-            timestamp: Date.now(),
-          });
-
-          document.getElementById("nickname").value = "";
-          document.getElementById("message").value = "";
-          loadComments();
-        }
-      }
+          if (nickname && message) {
+            try {
+              await addDoc(collection(db, "comments"), {
+                nickname: nickname,
+                message: message,
+                timestamp: Date.now(),
+              });
+              document.getElementById("nickname").value = "";
+              document.getElementById("message").value = "";
+              loadComments();
+            } catch (error) {
+              console.error("댓글 저장 실패:", error);
+            }
+          }
+        });
 
       async function loadComments() {
         const commentList = document.getElementById("comment-list");
         commentList.innerHTML = "";
-        const q = query(
-          collection(db, "comments"),
-          orderBy("timestamp", "desc")
-        );
-        const snapshot = await getDocs(q);
-        snapshot.forEach((doc) => {
-          const data = doc.data();
-          const comment = document.createElement("div");
-          comment.classList.add("comment");
-          comment.innerHTML = `<strong>${data.nickname}</strong><p>${data.message}</p>`;
-          commentList.appendChild(comment);
-        });
+        try {
+          const q = query(
+            collection(db, "comments"),
+            orderBy("timestamp", "desc")
+          );
+          const snapshot = await getDocs(q);
+          snapshot.forEach((doc) => {
+            const data = doc.data();
+            const comment = document.createElement("div");
+            comment.classList.add("comment");
+            comment.innerHTML = `<strong>${data.nickname}</strong><p>${data.message}</p>`;
+            commentList.appendChild(comment);
+          });
+        } catch (error) {
+          console.error("댓글 불러오기 실패:", error);
+        }
       }
 
-      window.onload = loadComments;
+      window.addEventListener("DOMContentLoaded", loadComments);
     </script>
   </body>
 </html>
