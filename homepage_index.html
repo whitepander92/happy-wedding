@@ -45,25 +45,51 @@
         margin: auto;
       }
       .gallery {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 18px;
-        margin-bottom: 20px;
+        column-count: 3;
+        column-gap: 18px;
+      }
+      @media (max-width: 1024px) {
+        .gallery {
+          column-count: 2;
+        }
+      }
+      @media (max-width: 600px) {
+        .gallery {
+          column-count: 1;
+        }
       }
       .gallery-item {
-        position: relative;
-        overflow: hidden;
+        display: inline-block;
+        margin: 0 0 18px;
+        width: 100%;
         border-radius: 15px;
+        overflow: hidden;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        transition: transform 0.3s;
+        transform: translateY(30px);
+        opacity: 0;
       }
       .gallery-item img {
         width: 100%;
+        height: auto;
         display: block;
         border-radius: 15px;
+        transition: transform 0.3s ease;
       }
-      .gallery-item:hover {
+      .gallery-item.visible {
+        animation: fadeInUp 0.8s ease forwards;
+      }
+      .gallery-item:hover img {
         transform: scale(1.05);
+      }
+      @keyframes fadeInUp {
+        0% {
+          transform: translateY(30px);
+          opacity: 0;
+        }
+        100% {
+          transform: translateY(0);
+          opacity: 1;
+        }
       }
       .album-quote {
         text-align: center;
@@ -133,6 +159,15 @@
         margin-bottom: 10px;
         border-radius: 8px;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        animation: fadeIn 0.5s ease;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
       }
       footer {
         background: linear-gradient(135deg, #fbc2eb, #fff9c4, #a6c1ee);
@@ -320,7 +355,25 @@
         }
       }
 
-      window.addEventListener("DOMContentLoaded", loadComments);
+      window.addEventListener("DOMContentLoaded", () => {
+        loadComments();
+
+        // IntersectionObserver로 스크롤 시 애니메이션 적용
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+              }
+            });
+          },
+          { threshold: 0.2 }
+        );
+
+        document.querySelectorAll(".gallery-item").forEach((item) => {
+          observer.observe(item);
+        });
+      });
     </script>
   </body>
 </html>
