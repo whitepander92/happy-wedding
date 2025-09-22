@@ -169,6 +169,19 @@
           opacity: 1;
         }
       }
+      .kakao-link {
+        text-align: center;
+        margin-top: 20px;
+      }
+      .kakao-link img {
+        width: 60px;
+        height: 60px;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      .kakao-link img:hover {
+        transform: scale(1.1);
+      }
       footer {
         background: linear-gradient(135deg, #fbc2eb, #fff9c4, #a6c1ee);
         color: #444;
@@ -193,8 +206,8 @@
     <div class="container">
       <section id="album">
         <div class="album-quote">
-          저희는 서로의 약속을 마음속에 간직하며 인생의 새로운 장을 함께
-          열어가고자 합니다 <br />
+          서로의 약속을 마음속에 간직하며 인생의 새로운 장을 함께 열어가고자
+          합니다 <br /><br />
           따뜻한 축복을 전해주신다면 그 마음이 <br />
           저희에게 가장 큰 선물이 될 것입니다.
           <div class="flower" style="left: 10%; animation-duration: 6s">🌸</div>
@@ -278,6 +291,15 @@
         </form>
 
         <div class="comment-list" id="comment-list"></div>
+
+        <div class="kakao-link">
+          <a href="https://open.kakao.com/o/stF7QvTh" target="_blank">
+            <img
+              src="https://developers.kakao.com/tool/resource/static/img/button/kakaotalksharing/kakaotalk_sharing_btn_small.png"
+              alt="카카오톡으로 메시지 보내기"
+            />
+          </a>
+        </div>
       </section>
     </div>
 
@@ -358,7 +380,6 @@
       window.addEventListener("DOMContentLoaded", () => {
         loadComments();
 
-        // IntersectionObserver로 스크롤 시 애니메이션 적용
         const observer = new IntersectionObserver(
           (entries) => {
             entries.forEach((entry) => {
